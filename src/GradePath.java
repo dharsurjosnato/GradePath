@@ -1,8 +1,9 @@
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/** Collects course grading components, their weights, and any completed scores. */
+/** Collects course grading components and calculates the current weighted grade. */
 public class GradePath {
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
@@ -75,6 +76,28 @@ public class GradePath {
                     + "%, score " + scoreText);
         }
         System.out.println("Total weight: 100%");
+        printCurrentGrade(components);
+    }
+
+    private static void printCurrentGrade(ArrayList<Component> components) {
+        BigDecimal weightedSum = BigDecimal.ZERO;
+        BigDecimal gradedWeight = BigDecimal.ZERO;
+
+        // Ungraded work is excluded from both sums. An earned zero still counts.
+        for (Component component : components) {
+            if (component.score() != null) {
+                weightedSum = weightedSum.add(component.score().multiply(component.weight()));
+                gradedWeight = gradedWeight.add(component.weight());
+            }
+        }
+
+        if (gradedWeight.signum() == 0) {
+            System.out.println("Current grade: no scores entered yet.");
+            return;
+        }
+
+        BigDecimal currentGrade = weightedSum.divide(gradedWeight, 2, RoundingMode.HALF_UP);
+        System.out.println("Current grade: " + currentGrade.toPlainString() + "%");
     }
 
     private static BigDecimal readWeight(Scanner input, BigDecimal remaining) {

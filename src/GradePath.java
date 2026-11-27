@@ -2,13 +2,16 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/** Collects the grading components and weights for one course. */
+/** Collects course grading components, their weights, and any completed scores. */
 public class GradePath {
-    record Component(String name, BigDecimal weight) {}
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
+
+    // A null score means the component hasn't been graded yet.
+    record Component(String name, BigDecimal weight, BigDecimal score) {}
 
     public static void main(String[] args) {
         // Decimal arithmetic lets syllabus weights like 33.3 + 33.3 + 33.4 add up exactly.
-        BigDecimal remaining = new BigDecimal("100");
+        BigDecimal remaining = HUNDRED;
         ArrayList<Component> components = new ArrayList<>();
         System.out.println("GradePath - enter your course breakdown.");
 
@@ -19,6 +22,7 @@ public class GradePath {
                     System.out.println("Course setup incomplete.");
                     return;
                 }
+
                 String name = input.nextLine().trim();
                 if (name.isEmpty()) {
                     System.out.println("Enter a component name.");
@@ -30,16 +34,47 @@ public class GradePath {
                     System.out.println("Course setup incomplete.");
                     return;
                 }
-                components.add(new Component(name, weight));
+
+                components.add(new Component(name, weight, null));
                 remaining = remaining.subtract(weight);
+            }
+
+            for (int i = 0; i < components.size(); i++) {
+                Component component = components.get(i);
+                System.out.println("Score for " + component.name()
+                        + " (0-100, or press Enter for ungraded):");
+
+                while (true) {
+                    if (!input.hasNextLine()) {
+                        System.out.println("Score entry incomplete.");
+                        return;
+                    }
+
+                    String entry = input.nextLine().trim();
+                    if (entry.isEmpty()) {
+                        break;
+                    }
+
+                    BigDecimal score = parsePercentage(entry);
+                    if (score != null && score.compareTo(HUNDRED) <= 0) {
+                        components.set(i, new Component(component.name(), component.weight(), score));
+                        break;
+                    }
+
+                    System.out.println("Enter a score from 0 to 100, or press Enter for ungraded.");
+                }
             }
         }
 
         System.out.println("Course breakdown:");
         for (Component component : components) {
-            System.out.println(component.name() + ": " + component.weight().toPlainString() + "%");
+            String scoreText = component.score() == null
+                    ? "ungraded"
+                    : component.score().toPlainString() + "%";
+            System.out.println(component.name() + ": weight " + component.weight().toPlainString()
+                    + "%, score " + scoreText);
         }
-        System.out.println("Total: 100%");
+        System.out.println("Total weight: 100%");
     }
 
     private static BigDecimal readWeight(Scanner input, BigDecimal remaining) {
@@ -48,14 +83,20 @@ public class GradePath {
             if (!input.hasNextLine()) {
                 return null;
             }
-            String entry = input.nextLine().trim();
-            if (entry.matches("[0-9]*[.]?[0-9]+")) {
-                BigDecimal weight = new BigDecimal(entry);
-                if (weight.signum() > 0 && weight.compareTo(remaining) <= 0) {
-                    return weight;
-                }
+
+            BigDecimal weight = parsePercentage(input.nextLine().trim());
+            if (weight != null && weight.signum() > 0 && weight.compareTo(remaining) <= 0) {
+                return weight;
             }
+
             System.out.println("Enter a weight above 0 and at most " + remaining.toPlainString() + ".");
         }
+    }
+
+    private static BigDecimal parsePercentage(String entry) {
+        if (!entry.matches("[0-9]*[.]?[0-9]+")) {
+            return null;
+        }
+        return new BigDecimal(entry);
     }
 }

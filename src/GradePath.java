@@ -3,7 +3,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/** Collects course grading components and calculates the current weighted grade. */
+/** Calculates current and projected grades from a weighted course breakdown. */
 public class GradePath {
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
@@ -65,8 +65,14 @@ public class GradePath {
                     System.out.println("Enter a score from 0 to 100, or press Enter for ungraded.");
                 }
             }
-        }
 
+            printBreakdown(components);
+            printCurrentGrade(components);
+            runMenu(input, components);
+        }
+    }
+
+    private static void printBreakdown(ArrayList<Component> components) {
         System.out.println("Course breakdown:");
         for (Component component : components) {
             String scoreText = component.score() == null
@@ -76,7 +82,50 @@ public class GradePath {
                     + "%, score " + scoreText);
         }
         System.out.println("Total weight: 100%");
-        printCurrentGrade(components);
+    }
+
+    private static void runMenu(Scanner input, ArrayList<Component> components) {
+        while (true) {
+            System.out.println("1. Current grade   2. Project final grade   4. Exit");
+            if (!input.hasNextLine()) {
+                return;
+            }
+            switch (input.nextLine().trim()) {
+                case "1" -> printCurrentGrade(components);
+                case "2" -> projectGrade(input, components);
+                case "4" -> { return; }
+                default -> System.out.println("Choose one of the listed options.");
+            }
+        }
+    }
+
+    private static void projectGrade(Scanner input, ArrayList<Component> components) {
+        BigDecimal weightedSum = BigDecimal.ZERO;
+        for (Component component : components) {
+            // Keep guesses local so another scenario starts with the original grades.
+            BigDecimal score = component.score();
+            if (score == null) {
+                score = readScore(input, "Hypothetical score for " + component.name() + " (0-100):");
+                if (score == null) {
+                    return;
+                }
+            }
+            weightedSum = weightedSum.add(score.multiply(component.weight()));
+        }
+        BigDecimal projected = weightedSum.divide(HUNDRED, 2, RoundingMode.HALF_UP);
+        System.out.println("Projected final grade: " + projected.toPlainString() + "%");
+    }
+
+    private static BigDecimal readScore(Scanner input, String prompt) {
+        System.out.println(prompt);
+        while (input.hasNextLine()) {
+            BigDecimal score = parsePercentage(input.nextLine().trim());
+            if (score != null && score.compareTo(HUNDRED) <= 0) {
+                return score;
+            }
+            System.out.println("Enter a percentage from 0 to 100.");
+        }
+        return null;
     }
 
     private static void printCurrentGrade(ArrayList<Component> components) {

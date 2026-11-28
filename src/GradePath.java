@@ -3,7 +3,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/** Calculates current and projected grades from a weighted course breakdown. */
+/** Calculates current grades, projected grades, and scores needed for a target grade. */
 public class GradePath {
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
@@ -86,13 +86,14 @@ public class GradePath {
 
     private static void runMenu(Scanner input, ArrayList<Component> components) {
         while (true) {
-            System.out.println("1. Current grade   2. Project final grade   4. Exit");
+            System.out.println("1. Current grade   2. Project final grade   3. Target grade   4. Exit");
             if (!input.hasNextLine()) {
                 return;
             }
             switch (input.nextLine().trim()) {
                 case "1" -> printCurrentGrade(components);
                 case "2" -> projectGrade(input, components);
+                case "3" -> targetGrade(input, components);
                 case "4" -> { return; }
                 default -> System.out.println("Choose one of the listed options.");
             }
@@ -114,6 +115,33 @@ public class GradePath {
         }
         BigDecimal projected = weightedSum.divide(HUNDRED, 2, RoundingMode.HALF_UP);
         System.out.println("Projected final grade: " + projected.toPlainString() + "%");
+    }
+
+    private static void targetGrade(Scanner input, ArrayList<Component> components) {
+        BigDecimal target = readScore(input, "Desired final grade (0-100):");
+        if (target == null) {
+            return;
+        }
+
+        BigDecimal needed = target.multiply(HUNDRED);
+        BigDecimal remainingWeight = BigDecimal.ZERO;
+        for (Component component : components) {
+            if (component.score() == null) {
+                remainingWeight = remainingWeight.add(component.weight());
+            } else {
+                needed = needed.subtract(component.score().multiply(component.weight()));
+            }
+        }
+
+        if (needed.signum() <= 0) {
+            System.out.println("Target already secured.");
+        } else if (needed.compareTo(remainingWeight.multiply(HUNDRED)) > 0) {
+            System.out.println("Target is unreachable.");
+        } else {
+            // Round upward so the displayed minimum is enough to reach the target.
+            BigDecimal average = needed.divide(remainingWeight, 2, RoundingMode.CEILING);
+            System.out.println("Required average on remaining work: " + average.toPlainString() + "%");
+        }
     }
 
     private static BigDecimal readScore(Scanner input, String prompt) {

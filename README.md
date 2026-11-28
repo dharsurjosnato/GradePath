@@ -1,56 +1,49 @@
 # GradePath
 
-A Java terminal app for calculating your current grade, trying hypothetical scores, and finding the average you need on remaining work.
+GradePath is a Java program that calculates your current grade and what you need on the remaining work to reach a target grade.
 
 ## The Problem
 
-When a final is worth half the course, an 86% on completed work still leaves a lot open. GradePath uses the weights from your syllabus to answer questions like “What would an 80 on the final do to my grade?”
+I wanted a way to answer questions like “What do I need on the final to get a 90 in this class?” Each class uses different weights, so I wanted to be able to enter the numbers from my syllabus and try a few scores.
 
 ## How It Works
 
-Enter each component and its share of the course until the weights total 100%. Enter scores as percentages and leave ungraded work blank. A zero counts as a completed score. GradePath prints your current weighted grade and opens a menu. You can try hypothetical scores as many times as you like and check whether a target is within reach.
+Enter the parts of your course and how much each one is worth. Once the weights add up to 100%, enter the scores you have so far. If something hasn't been graded, press Enter to leave it blank. If you earned a zero, type 0.
 
-![Course entry and grade calculations](GradePathFlowchart.drawio.png)
+The program shows your current grade. You can then use the menu to try a hypothetical score or find out what average you need on the remaining work.
+
+![GradePath flowchart](GradePathFlowchart.drawio.png)
 
 ## Tech Stack
 
-Java 17 or newer, using the standard library. Scanner reads terminal input, ArrayList holds the course components, and BigDecimal handles decimal weights and scores. Everything stays in memory during the session. Git and GitHub track the project.
+I used Java and its standard library. The program runs in the terminal and keeps the course information in memory until you exit. I used Git and GitHub for version control.
 
-## Setup and Usage
+## How to Run It
 
-1. Install Git and a JDK, version 17 or newer. Check with `git --version` and `java --version`.
-2. Open a terminal and run:
+Install Git and Java JDK 17 or newer. Then open a terminal and run these commands:
 
-   ```sh
-   git clone https://github.com/dharsurjosnato/GradePath.git
-   cd GradePath
-   java src/GradePath.java
-   ```
+```
+git clone https://github.com/dharsurjosnato/GradePath.git
+cd GradePath
+java src/GradePath.java
+```
 
-3. Enter these names and weights, then enter the scores when prompted.
+## Example
 
-   | Component | Weight | Score |
-   |---|---:|---|
-   | Homework | 20 | 80 |
-   | Midterm | 30 | 90 |
-   | Final | 50 | Press Enter |
+Enter Homework with a weight of 20, Midterm with a weight of 30, and Final with a weight of 50. When asked for scores, enter 80 for Homework, 90 for Midterm, and leave Final blank.
 
-   The current grade is `86.00%`. Choose **2** and enter **80** to get a projected final grade of `83.00%`. Choose **3** and enter **90** to get a required average of `94.00%` on the remaining work. Choose **4** to exit.
+GradePath prints `Current grade: 86.00%`. Choose option 2 and try an 80 on the final. The projected grade is 83.00%. Choose option 3 and enter 90 as your target. The program tells you that you need 94.00% on the final.
 
 ## Roadmap
 
-- [x] Enter course components and validate weights.
-- [x] Record completed scores and mark ungraded work.
-- [x] Calculate the current weighted grade.
-- [x] Project a final grade using hypothetical scores.
-- [x] Calculate the required remaining average and flag unreachable targets.
-- [ ] Set custom letter-grade thresholds (Schedule feature).
-- [ ] Save and load a course for a later session.
+- [x] Enter course components and check that their weights add up to 100%.
+- [x] Record scores and leave ungraded work blank.
+- [x] Calculate the current grade.
+- [x] Try hypothetical scores.
+- [x] Calculate what is needed for a target grade.
+- [ ] Add custom letter-grade cutoffs.
+- [ ] Save a course so it can be opened again later.
 
 ## Demo
 
-Walkthrough link will be added after recording.
-
-## Author
-
-Surjosnato Dhar, Purdue University
+I'll add the walkthrough link here after recording it.

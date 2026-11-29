@@ -50,4 +50,4 @@ GradePath prints: Current grade: 86.00%. Choose option 2 and try an 80 on the fi
 
 ## Demo
 
-I'll add the walkthrough link here after recording it.
+Demo Link: https://youtu.be/EjJW-Wvc_Yc

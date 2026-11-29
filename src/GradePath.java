@@ -2,6 +2,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /** Calculates current grades, projected grades, and scores needed for a target grade. */
 public class GradePath {
@@ -67,7 +69,6 @@ public class GradePath {
             }
 
             printBreakdown(components);
-            printCurrentGrade(components);
             runMenu(input, components);
         }
     }
@@ -85,22 +86,26 @@ public class GradePath {
     }
 
     private static void runMenu(Scanner input, ArrayList<Component> components) {
+        NavigableMap<BigDecimal, String> cutoffs = new TreeMap<>();
+        printCurrentGrade(components, cutoffs);
         while (true) {
-            System.out.println("1. Current grade   2. Project final grade   3. Target grade   4. Exit");
+            System.out.println("1. Current grade   2. Project final grade   3. Target grade   4. Exit   5. Set letter cutoffs");
             if (!input.hasNextLine()) {
                 return;
             }
             switch (input.nextLine().trim()) {
-                case "1" -> printCurrentGrade(components);
-                case "2" -> projectGrade(input, components);
+                case "1" -> printCurrentGrade(components, cutoffs);
+                case "2" -> projectGrade(input, components, cutoffs);
                 case "3" -> targetGrade(input, components);
                 case "4" -> { return; }
+                case "5" -> setCutoffs(input, cutoffs);
                 default -> System.out.println("Choose one of the listed options.");
             }
         }
     }
 
-    private static void projectGrade(Scanner input, ArrayList<Component> components) {
+    private static void projectGrade(Scanner input, ArrayList<Component> components,
+                                     NavigableMap<BigDecimal, String> cutoffs) {
         BigDecimal weightedSum = BigDecimal.ZERO;
         for (Component component : components) {
             // Keep guesses local so another scenario starts with the original grades.
@@ -113,8 +118,7 @@ public class GradePath {
             }
             weightedSum = weightedSum.add(score.multiply(component.weight()));
         }
-        BigDecimal projected = weightedSum.divide(HUNDRED, 2, RoundingMode.HALF_UP);
-        System.out.println("Projected final grade: " + projected.toPlainString() + "%");
+        printGrade("Projected final grade", weightedSum, HUNDRED, cutoffs);
     }
 
     private static void targetGrade(Scanner input, ArrayList<Component> components) {
@@ -156,7 +160,8 @@ public class GradePath {
         return null;
     }
 
-    private static void printCurrentGrade(ArrayList<Component> components) {
+    private static void printCurrentGrade(ArrayList<Component> components,
+                                          NavigableMap<BigDecimal, String> cutoffs) {
         BigDecimal weightedSum = BigDecimal.ZERO;
         BigDecimal gradedWeight = BigDecimal.ZERO;
 
@@ -173,8 +178,55 @@ public class GradePath {
             return;
         }
 
-        BigDecimal currentGrade = weightedSum.divide(gradedWeight, 2, RoundingMode.HALF_UP);
-        System.out.println("Current grade: " + currentGrade.toPlainString() + "%");
+        printGrade("Current grade", weightedSum, gradedWeight, cutoffs);
+    }
+
+    private static void setCutoffs(Scanner input, NavigableMap<BigDecimal, String> cutoffs) {
+        System.out.println("Enter each letter and its minimum percentage. Blank letter finishes.");
+        NavigableMap<BigDecimal, String> entries = new TreeMap<>();
+        while (true) {
+            System.out.println("Letter (for example A, B+, or C):");
+            if (!input.hasNextLine()) {
+                return;
+            }
+            String letter = input.nextLine().trim().toUpperCase(java.util.Locale.ROOT);
+            if (letter.isEmpty()) {
+                cutoffs.clear();
+                cutoffs.putAll(entries);
+                System.out.println("Letter cutoffs updated.");
+                return;
+            }
+            if (!letter.matches("[A-F][+-]?") || entries.containsValue(letter)) {
+                System.out.println("Enter a letter from A to F with an optional + or -, once per letter.");
+                continue;
+            }
+            BigDecimal minimum = readScore(input, "Minimum percentage for " + letter + ":");
+            if (minimum == null) {
+                return;
+            }
+            if (entries.containsKey(minimum)) {
+                System.out.println("That minimum is already in use. Re-enter the letter and minimum.");
+            } else {
+                entries.put(minimum, letter);
+            }
+        }
+    }
+
+    private static void printGrade(String label, BigDecimal sum, BigDecimal weight,
+                                   NavigableMap<BigDecimal, String> cutoffs) {
+        String result = sum.divide(weight, 2, RoundingMode.HALF_UP).toPlainString() + "%";
+        if (!cutoffs.isEmpty()) {
+            String letter = "below lowest cutoff";
+            // Compare before rounding: a displayed 90.00 can still be just below the A cutoff.
+            for (var entry : cutoffs.descendingMap().entrySet()) {
+                if (sum.compareTo(entry.getKey().multiply(weight)) >= 0) {
+                    letter = entry.getValue();
+                    break;
+                }
+            }
+            result += " (" + letter + ")";
+        }
+        System.out.println(label + ": " + result);
     }
 
     private static BigDecimal readWeight(Scanner input, BigDecimal remaining) {

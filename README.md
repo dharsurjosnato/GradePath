@@ -18,7 +18,7 @@ Choose option 5 to enter the letter-grade cutoffs from your syllabus. For exampl
 
 ## Tech Stack
 
-I used Java and its standard library. The program runs in the terminal and keeps the course information in memory until you exit. I used Git and GitHub for version control.
+I used Java and its standard library. The program runs in the terminal and keeps the course information in memory until you exit. I used Git and GitHub for version control. I also used Bash to run automated tests for the grade calculations and letter-grade cutoffs.
 
 ## How to Run It
 
